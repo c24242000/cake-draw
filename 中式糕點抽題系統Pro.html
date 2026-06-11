@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中式糕點丙檢抽題系統 Pro</title>
+<style>
+body{
+    margin:0;
+    font-family:"Microsoft JhengHei",sans-serif;
+    background:linear-gradient(135deg,#f7eddc,#e8d3b0);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+.container{
+    width:90%;
+    max-width:900px;
+    background:white;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+    text-align:center;
+}
+h1{color:#8B5A2B;}
+#display{
+    font-size:60px;
+    font-weight:bold;
+    color:#B8860B;
+    min-height:90px;
+    margin:20px 0;
+}
+.info{
+    font-size:28px;
+    margin:10px 0;
+}
+button{
+    padding:15px 35px;
+    font-size:22px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    margin:10px;
+}
+.draw{background:#B8860B;color:white;}
+.reset{background:#666;color:white;}
+.history{
+    margin-top:25px;
+    text-align:left;
+}
+.used span{
+    display:inline-block;
+    padding:8px 12px;
+    margin:5px;
+    border-radius:8px;
+    background:#eee;
+}
+.used .done{
+    background:#999;
+    color:white;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🥮 中式糕點丙檢抽題系統 Pro</h1>
+
+<div id="display">準備抽題</div>
+
+<div class="info" id="a">A組：</div>
+<div class="info" id="b">B組：</div>
+
+<button class="draw" onclick="startDraw()">🎲 開始抽題</button>
+<button class="reset" onclick="resetDraw()">重新開始</button>
+
+<h3>剩餘題組</h3>
+<div class="used" id="status"></div>
+
+<div class="history">
+<h3>抽題紀錄</h3>
+<ul id="history"></ul>
+</div>
+</div>
+
+<script>
+const 題庫={
+1:["01G、01H","02G、03H"],
+2:["02G、02H","03G、04H"],
+3:["03G、03H","04G、01H"],
+4:["04G、04H","01G、02H"]
+};
+
+let remaining=[1,2,3,4];
+
+function renderStatus(){
+ let html="";
+ for(let i=1;i<=4;i++){
+   html+=`<span class="${remaining.includes(i)?'':'done'}">第${i}組</span>`;
+ }
+ document.getElementById("status").innerHTML=html;
+}
+
+async function startDraw(){
+ if(remaining.length===0){
+   alert("所有題組已抽完，請重新開始");
+   return;
+ }
+
+ for(let n=3;n>=1;n--){
+   document.getElementById("display").innerText=n;
+   await new Promise(r=>setTimeout(r,700));
+ }
+
+ let count=0;
+ await new Promise(resolve=>{
+   const timer=setInterval(()=>{
+      document.getElementById("display").innerText="第"+(Math.floor(Math.random()*4)+1)+"組";
+      count++;
+      if(count>20){
+         clearInterval(timer);
+         resolve();
+      }
+   },100);
+ });
+
+ const idx=Math.floor(Math.random()*remaining.length);
+ const group=remaining[idx];
+ remaining.splice(idx,1);
+
+ document.getElementById("display").innerHTML="🎉 第"+group+"組";
+ document.getElementById("a").innerHTML="A組："+題庫[group][0];
+ document.getElementById("b").innerHTML="B組："+題庫[group][1];
+
+ const li=document.createElement("li");
+ li.textContent=`${new Date().toLocaleTimeString()} 第${group}組`;
+ document.getElementById("history").prepend(li);
+
+ renderStatus();
+}
+
+function resetDraw(){
+ remaining=[1,2,3,4];
+ document.getElementById("display").innerText="準備抽題";
+ document.getElementById("a").innerText="A組：";
+ document.getElementById("b").innerText="B組：";
+ document.getElementById("history").innerHTML="";
+ renderStatus();
+}
+
+renderStatus();
+</script>
+</body>
+</html>
